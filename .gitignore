@@ -1,0 +1,69 @@
+# Environment & rahasia
+.env
+.env.*
+!.env.example
+*.local
+
+# Dependensi & build
+/vendor
+node_modules
+dist
+dist-ssr
+/public/build
+/public/fonts-manifest.dev.json
+/public/hot
+/public/storage
+
+# Laravel & testing
+.phpactor.json
+.phpunit.result.cache
+/.phpunit.cache
+/auth.json
+/storage/*.key
+/storage/pail
+_ide_helper.php
+Homestead.json
+Homestead.yaml
+
+# Data internal, dump, & file lokal
+*.xlsx
+!public/rekap-template.xlsx
+*.sql
+AKUN-UJI.md
+start.bat
+stop.bat
+contohdiagram1.jpeg
+contohdiagram2.jpeg
+contohgambar1.png
+yfi_patrol_user_portal.tsx
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Editor, OS, & AI tools
+.vscode/*
+!.vscode/extensions.json
+.idea
+/.nova
+/.zed
+/.codex
+/.cursor/
+/.qodo
+/.claude
+/.agents
+/boost.json
+/.mcp.json
+/opencode.json
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
