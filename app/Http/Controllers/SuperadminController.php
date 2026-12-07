@@ -31,8 +31,8 @@ class SuperadminController extends Controller
         $this->check($r, false);
         abort_if($user->is($r->user()) && $r->hasAny(['role', 'active']), 422, 'Peran dan status akun sendiri tidak bisa diubah.');
         $user->update($r->only(['name', 'nik', 'email', 'password', 'dept_id', 'role', 'active']));
-        if (! $user->active) {
-            $user->tokens()->delete();   // nonaktif: sesi yang sedang berjalan ikut putus
+        if (! $user->active || $r->has('password')) {
+            $user->tokens()->delete();   // nonaktif / password direset: sesi yang sedang berjalan ikut putus
         }
 
         return response()->noContent();

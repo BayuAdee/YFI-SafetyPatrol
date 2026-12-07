@@ -1,6 +1,8 @@
 // Semua data lewat API Laravel (app/, routes/api.php). Vite meneruskan /api ke Laravel.
+// Token di sessionStorage: hilang saat tab/browser ditutup. Server menolak token yang 60 menit tidak dipakai.
 const KEY = 'token'
-const auth = () => ({ Authorization: `Bearer ${localStorage.getItem(KEY)}` })
+const store = sessionStorage
+const auth = () => ({ Authorization: `Bearer ${store.getItem(KEY)}` })
 
 export async function api(path, { body, method = body ? 'POST' : 'GET' } = {}) {
   const form = body instanceof FormData
@@ -9,29 +11,34 @@ export async function api(path, { body, method = body ? 'POST' : 'GET' } = {}) {
     body: form ? body : body && JSON.stringify(body),
     headers: { Accept: 'application/json', ...auth(), ...(body && !form && { 'Content-Type': 'application/json' }) },
   })
+  if (res.status === 401 && store.getItem(KEY)) {
+    // Sesi habis (idle 60 menit): login ulang dari portal Safety.
+    store.removeItem(KEY)
+    location.href = SUPERAPPS
+  }
   if (res.status === 204) return null
   const data = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(data.message || `Server error (${res.status})`)
   return data
 }
 
-export const hasToken = () => !!localStorage.getItem(KEY)
+export const hasToken = () => !!store.getItem(KEY)
 
 // Satu-satunya pintu masuk. Produksi: isi VITE_SUPERAPPS_URL saat build (file .env di root).
-// Dev: host yang sama dengan halaman ini (localhost di PC, IP PC di HP), port Superapps 5174.
+// Dev: host yang sama dengan halaman ini (localhost di PC, IP PC di HP), port Safety 5174.
 export const SUPERAPPS = import.meta.env.VITE_SUPERAPPS_URL || `${location.protocol}//${location.hostname}:5174`
 
-// Masuk dari Superapps. Token lama dibuang dulu: tiket gagal = keluar, bukan tetap memakai akun sebelumnya.
+// Masuk dari Safety. Token lama dibuang dulu: tiket gagal = keluar, bukan tetap memakai akun sebelumnya.
 export async function loginSso(tiket) {
-  localStorage.removeItem(KEY)
+  store.removeItem(KEY)
   const { token } = await api('/sso', { body: { tiket } })
-  localStorage.setItem(KEY, token)
+  store.setItem(KEY, token)
 }
 
-// Keluar dari sistem ini lalu kembali ke Superapps (sesi Superapps tetap, untuk memilih sistem lain).
+// Keluar dari sistem ini lalu kembali ke Safety (sesi Safety tetap, untuk memilih sistem lain).
 export function logout() {
   api('/logout', { method: 'POST' }).catch(() => {}).finally(() => {
-    localStorage.removeItem(KEY)
+    store.removeItem(KEY)
     location.href = SUPERAPPS
   })
 }

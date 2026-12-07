@@ -71,7 +71,7 @@ export default function Kelola() {
         <Title icon={UserPlus}>Tambah Akun</Title>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-sm font-medium text-gray-700">Nama<input name="name" required className={INPUT} /></label>
-          <label className="block text-sm font-medium text-gray-700">NIK <span className="font-normal text-gray-500">(untuk masuk lewat Superapps; boleh menyusul)</span>
+          <label className="block text-sm font-medium text-gray-700">NIK <span className="font-normal text-gray-500">(untuk masuk lewat Safety; boleh menyusul)</span>
             <input name="nik" autoComplete="off" className={INPUT} />
           </label>
           <label className="block text-sm font-medium text-gray-700">Email<input name="email" type="email" required className={INPUT} /></label>
@@ -116,7 +116,7 @@ export default function Kelola() {
                   <td><span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-semibold ring-1 ${u.active ? 'bg-white text-gray-900 ring-gray-300' : 'bg-gray-50 text-gray-500 ring-gray-200'}`}><i aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${u.active ? 'bg-gray-950' : 'bg-gray-300'}`} />{u.active ? 'Aktif' : 'Nonaktif'}</span></td>
                   <td className="min-w-60 [&>button]:m-0.5">
                     <button className={MINI} onClick={() => rename(`/users/${u.id}`, u.name)}>Nama</button>
-                    <button className={MINI} onClick={async () => { const n = await dialog({ title: u.nik ? 'Ubah NIK' : 'Isi NIK', text: `NIK untuk ${u.name}. Dipakai untuk login dan masuk lewat Superapps.`, input: u.nik ?? '' }); if (n) patch({ nik: n }, `NIK ${u.name} disimpan.`) }}>NIK</button>
+                    <button className={MINI} onClick={async () => { const n = await dialog({ title: u.nik ? 'Ubah NIK' : 'Isi NIK', text: `NIK untuk ${u.name}. Dipakai untuk login dan masuk lewat Safety.`, input: u.nik ?? '' }); if (n) patch({ nik: n }, `NIK ${u.name} disimpan.`) }}>NIK</button>
                     <button className={MINI} onClick={async () => { const p = await dialog({ title: 'Reset password', text: `Password baru untuk ${u.email} (min. 8 karakter):`, input: '', type: 'password', minLength: 8 }); if (p) patch({ password: p }, `Password ${u.email} direset.`) }}>Password</button>
                     <button className={MINI} onClick={() => patch({ active: !u.active }, `${u.name} ${u.active ? 'dinonaktifkan' : 'diaktifkan'}.`)}>
                       {u.active ? 'Nonaktifkan' : 'Aktifkan'}
@@ -128,7 +128,7 @@ export default function Kelola() {
             })}
           </tbody>
         </table>
-        <p className="text-xs text-gray-500">Departemen kosong hanya untuk Admin/Superadmin. Akun tanpa NIK tetap bisa login dengan email, tetapi tidak bisa masuk lewat Superapps.</p>
+        <p className="text-xs text-gray-500">Departemen kosong hanya untuk Admin/Superadmin. Akun tanpa NIK tetap bisa login dengan email, tetapi tidak bisa masuk lewat Safety.</p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 [&>*]:min-w-0">

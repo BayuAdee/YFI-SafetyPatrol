@@ -126,10 +126,16 @@ class PatrolController extends Controller
         return response()->noContent();
     }
 
-    // Foto privat di storage/app/private. Semua yang login boleh melihat.
-    public function photo(string $path)
+    // Foto privat di storage/app/private. Hanya foto Before/After temuan yang boleh dilihat user ini (aturan sama dengan list()).
+    // Path lain (file di luar foto temuan) tidak cocok dengan baris mana pun, jadi ikut 404.
+    public function photo(Request $r, string $path)
     {
-        abort_unless(Storage::exists($path), 404);
+        $u = $r->user();
+        $boleh = DB::table('v_findings')
+            ->where(fn ($q) => $q->where('photo_before', $path)->orWhere('photo_after', $path))
+            ->when(! $u->is_admin, fn ($q) => $q->where(fn ($q) => $q->where('created_by', $u->id)->orWhere('target_dept_id', $u->dept_id)))
+            ->exists();
+        abort_unless($boleh && Storage::exists($path), 404);
 
         return Storage::response($path);
     }

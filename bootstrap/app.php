@@ -15,7 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Tidak ada halaman login (masuk lewat portal Safety): tamu di /api selalu dapat 401 JSON, bukan redirect.
+        $middleware->redirectGuestsTo('/');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
@@ -28,12 +29,13 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             $sqlState = (string) ($e->errorInfo[0] ?? $e->getCode());
-            $rawMessage = $e->getMessage();
+            // Pesan driver saja (tanpa SQL): SQL lengkap selalu memuat kata "nik" dan "users", jadi pencocokan salah.
+            $rawMessage = (string) ($e->errorInfo[2] ?? $e->getMessage());
 
             $message = match ($sqlState) {
                 '23505' => match (true) {
                     str_contains($rawMessage, 'resolutions_pkey') => 'Temuan ini sudah ditutup.',
-                    str_contains($rawMessage, 'nik') => 'NIK sudah dipakai akun lain.',
+                    str_contains($rawMessage, '(nik)') => 'NIK sudah dipakai akun lain.',
                     str_contains($rawMessage, 'users') => 'Nama atau email sudah dipakai.',
                     default => 'Nama atau data sudah dipakai.',
                 },

@@ -2,8 +2,8 @@ import { LogIn } from 'lucide-react'
 import { SUPERAPPS } from '../api'
 import { BTN } from '../ui'
 
-// Belum login: sistem ini hanya dimasuki lewat Superapps (SSO), tanpa form login sendiri.
-// error: pesan dari tiket Superapps yang gagal (kedaluwarsa, NIK tidak terdaftar, dst.).
+// Belum login: sistem ini hanya dimasuki lewat Safety (SSO), tanpa form login sendiri.
+// error: pesan dari tiket Safety yang gagal (kedaluwarsa, NIK tidak terdaftar, dst.).
 export default function Login({ error }) {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-6 p-4">
@@ -15,8 +15,8 @@ export default function Login({ error }) {
         </div>
         {error
           ? <p role="alert" className="w-full rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
-          : <p className="text-sm text-gray-700">Silakan login ke Superapps dahulu, lalu pilih Safety Patrol.</p>}
-        <a href={SUPERAPPS} className={`${BTN} w-full py-3`}><LogIn size={16} aria-hidden="true" /> Buka Superapps</a>
+          : <p className="text-sm text-gray-700">Silakan login ke Safety dahulu, lalu pilih Safety Patrol.</p>}
+        <a href={SUPERAPPS} className={`${BTN} w-full py-3`}><LogIn size={16} aria-hidden="true" /> Buka Safety</a>
       </div>
       <p className="text-center text-xs text-gray-500">© {new Date().getFullYear()} PT Yahata Fastener Indonesia · Penggunaan internal</p>
     </div>
