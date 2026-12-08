@@ -141,7 +141,7 @@ class PatrolTest extends TestCase
         $range = '/api/findings?from=2000-01-01&to=2100-01-01';
 
         Sanctum::actingAs($this->pic);
-        $this->getJson('/api/tasks')->assertJsonCount(1)->assertJsonPath('0.code', 'TRF-'.str_pad(DB::table('findings')->value('id'), 3, '0', STR_PAD_LEFT))
+        $this->getJson('/api/tasks')->assertJsonCount(1)->assertJsonPath('0.code', 'TRF-001')
             ->assertJsonPath('0.four_m', ['machine'])->assertJsonPath('0.areas.name', 'Ruang Panel')->assertJsonPath('0.target_dept', 'Maintenance')->assertJsonPath('0.status', 'open');
         Sanctum::actingAs($this->auditor);
         $this->getJson($range)->assertJsonCount(1);                                // pembuat melihat miliknya
@@ -151,6 +151,17 @@ class PatrolTest extends TestCase
         Sanctum::actingAs(User::factory()->create(['role' => 'admin']));
         $this->getJson($range)->assertJsonCount(1);                                // admin melihat semua
         $this->postJson('/api/findings', [...$this->safety, 'photo' => $this->foto()])->assertForbidden(); // admin tidak membuat temuan
+    }
+
+    public function test_kode_trf_mulai_dari_001_tiap_bulan(): void
+    {
+        foreach (['2026-11-30 23:00:00+07', '2026-11-20 10:00:00+07', '2026-12-01 00:30:00+07', '2026-12-01 08:00:00+07'] as $waktu) {
+            $this->buatTemuan()->assertNoContent();
+            DB::table('findings')->where('id', DB::table('findings')->max('id'))->update(['created_at' => $waktu]);
+        }
+
+        $kode = DB::table('v_findings')->orderBy('created_at')->pluck('code', 'created_at')->values()->all();
+        $this->assertSame(['TRF-001', 'TRF-002', 'TRF-001', 'TRF-002'], $kode);   // urut waktu input, bukan id
     }
 
     public function test_superadmin_kelola_akun_dan_master(): void

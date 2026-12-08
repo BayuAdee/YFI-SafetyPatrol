@@ -19,16 +19,16 @@ class SesiTest extends TestCase
         return $this->withToken($token)->getJson('/api/me')->status();
     }
 
-    public function test_token_idle_lebih_dari_60_menit_ditolak(): void
+    public function test_token_idle_lebih_dari_8_jam_ditolak(): void
     {
         $u = User::factory()->create(['nik' => '70001', 'role' => 'superadmin']);
         $token = $u->createToken('web');
         $this->assertSame(200, $this->me($token->plainTextToken));
 
-        PersonalAccessToken::whereKey($token->accessToken->id)->update(['last_used_at' => now()->subMinutes(59)]);
+        PersonalAccessToken::whereKey($token->accessToken->id)->update(['last_used_at' => now()->subMinutes(479)]);
         $this->assertSame(200, $this->me($token->plainTextToken));
 
-        PersonalAccessToken::whereKey($token->accessToken->id)->update(['last_used_at' => now()->subMinutes(61)]);
+        PersonalAccessToken::whereKey($token->accessToken->id)->update(['last_used_at' => now()->subMinutes(481)]);
         $this->assertSame(401, $this->me($token->plainTextToken));
     }
 
@@ -43,7 +43,7 @@ class SesiTest extends TestCase
     {
         $u = User::factory()->create(['nik' => '70002', 'role' => 'superadmin']);
         $token = $u->createToken('web');
-        PersonalAccessToken::whereKey($token->accessToken->id)->update(['created_at' => now()->subMinutes(61)]);
+        PersonalAccessToken::whereKey($token->accessToken->id)->update(['created_at' => now()->subMinutes(481)]);
         $this->assertSame(401, $this->me($token->plainTextToken));
     }
 }
