@@ -2,9 +2,10 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -15,11 +16,47 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $departments = [
+            'Produksi',
+            'Maintenance',
+            'Quality',
+            'PPIC',
+            'HRGA',
+            'Engineering',
+        ];
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        foreach ($departments as $dept) {
+            DB::table('departments')->updateOrInsert(['name' => $dept]);
+        }
+
+        $areas = [
+            'PARKIR MOBIL DEPAN, GARDU PLN',
+            'TAPPING BELAKANG',
+            'PLANT 2 BAGIAN DEPAN',
+            'FORMING AREA DEPAN',
+            'GUDANG OLI DAN FORMING AREA BELAKANG',
+        ];
+
+        foreach ($areas as $area) {
+            DB::table('areas')->updateOrInsert(['name' => $area]);
+        }
+
+        $now = now();
+
+        DB::table('users')->updateOrInsert(
+            ['email' => 'admin@yahata.co.id'],
+            [
+                'name' => 'Administrator',
+                'password' => Hash::make('password'),
+                'role' => 'admin',
+                'active' => true,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]
+        );
+
+        $this->call([
+            ContohSeeder::class,
         ]);
     }
 }
